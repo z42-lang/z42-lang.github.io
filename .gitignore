@@ -1,0 +1,7 @@
+# z42 build outputs — the generator's compiled bytecode and caches.
+# The generated *site* (docs/) IS committed: it's what GitHub Pages serves.
+/dist/
+/.cache/
+/artifacts/
+*.zsym
+.DS_Store

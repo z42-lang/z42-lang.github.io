@@ -1,0 +1,337 @@
+// Page.Html() — the homepage document, composed from section methods so the
+// structure reads top-to-bottom. Every chunk is a raw string literal; the page
+// links ./styles.css, ./script.js and ./favicon.svg with relative paths so it
+// works whether Pages serves from the domain root or a /z42-lang/ subpath.
+namespace Z42Site;
+
+using Std;
+
+static class Page {
+    public static string Html() {
+        return Head() + Header() + HeroOpen()
+             + Fusion() + Runtime() + Features() + Showcase() + Start() + Playground()
+             + Footer();
+    }
+
+    static string Head() {
+        return """<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>(function(){var e=document.documentElement;e.className+=" js";try{var t=localStorage.getItem("z42-theme");if(t==="dark"||t==="light")e.setAttribute("data-theme",t);}catch(x){}})();</script>
+  <title>z42 — a systems language that fuses C#, Rust & Python</title>
+  <meta name="description" content="z42 is a systems programming language with C#'s expressive syntax, Rust's discipline, and Python's ease — compiled to bytecode on a self-hosting toolchain.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="z42 — the systems language that feels familiar">
+  <meta property="og:description" content="C#'s syntax, Rust's discipline, Python's ease. Self-hosting compiler, Rust VM, three-tier execution.">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./script.js" defer></script>
+</head>
+<body id="top">
+""";
+    }
+
+    static string Header() {
+        return """<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top">z<span class="dot">42</span></a>
+    <nav class="nav-links">
+      <a href="#language">Language</a>
+      <a href="#runtime">Runtime</a>
+      <a href="#start">Get started</a>
+      <a class="gh" href="https://github.com/z42-lang" rel="noopener">GitHub</a>
+      <a class="cta-nav" href="#playground" style="color:var(--accent);font-weight:600">Playground<span class="soon">SOON</span></a>
+      <button class="icon-btn" id="theme" aria-label="Toggle color theme" title="Toggle theme">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<main>
+""";
+    }
+
+    static string HeroOpen() {
+        return """<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow rise d1">Systems language &middot; self-hosting</span>
+        <h1 class="title rise d2">The systems language that <span class="grad">feels familiar</span>.</h1>
+        <p class="lede rise d3">z42 takes C#'s expressive syntax, Rust's systems discipline, and Python's ease of getting started &mdash; one language, compiled to bytecode and run on a Rust virtual machine.</p>
+        <div class="cta-row rise d4">
+          <a class="btn btn-primary" href="#start">Get started <span class="kbd">&#8629;</span></a>
+          <a class="btn btn-ghost" href="#language">See the language</a>
+        </div>
+        <div class="hero-meta rise d5">
+          <div class="m"><b>Self-hosting</b><span>compiler in z42</span></div>
+          <div class="m"><b>3-tier</b><span>interp &middot; JIT &middot; AOT</span></div>
+          <div class="m"><b>20+</b><span>stdlib packages</span></div>
+        </div>
+      </div>
+      <div class="hero-panel rise d3">
+        <div class="panel">
+          <div class="panel-bar">
+            <span class="dot3"><i></i><i></i><i></i></span>
+            <span class="fname">hello.z42</span>
+            <span class="run"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>z42 run</span>
+          </div>
+<pre class="code"><span class="c">// the answer, in a familiar shape</span>
+<span class="k">namespace</span> <span class="t">Hello</span>;
+
+<span class="k">string</span> <span class="f">Greet</span>(<span class="k">string</span> name) {
+    <span class="k">return</span> <span class="s">$"Hello, {name}!"</span>;
+}
+
+<span class="k">void</span> <span class="f">Main</span>() {
+    <span class="k">var</span> msg = <span class="f">Greet</span>(<span class="s">"world"</span>);
+    <span class="t">Console</span>.<span class="f">WriteLine</span>(msg);
+    <span class="t">Console</span>.<span class="f">WriteLine</span>(<span class="s">$"the answer is {</span><span class="n">42</span><span class="s">}"</span>);
+}</pre>
+          <div class="panel-out">
+            <span class="lbl">output</span>
+            <div class="oline">Hello, world!</div>
+            <div class="oline">the answer is <span class="glow">42</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+""";
+    }
+
+    static string Fusion() {
+        return """<section class="band alt" id="language">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Three languages, one feel</span>
+      <h2>Borrow the best ideas. Leave the friction behind.</h2>
+      <p>z42 isn't a clean-slate syntax you have to relearn. It draws deliberately from three languages developers already love &mdash; so most of it reads like code you've written before.</p>
+    </div>
+    <div class="fusion">
+      <div class="fcard">
+        <span class="src">From C#</span>
+        <h3>Expressive syntax</h3>
+        <p>Top-level functions, generics, records, pattern matching, LINQ-style queries and string interpolation &mdash; the ergonomics you reach for every day.</p>
+        <ul><li>records</li><li>generics&lt;T&gt;</li><li>switch patterns</li><li>$"&hellip;{x}"</li></ul>
+      </div>
+      <div class="fcard">
+        <span class="src">From Rust</span>
+        <h3>Systems discipline</h3>
+        <p>Value types with a packed memory layout, sealed types and devirtualization, a real bytecode format, and a VM built for native-class performance.</p>
+        <ul><li>value types</li><li>sealed</li><li>zpkg format</li><li>GC v1</li></ul>
+      </div>
+      <div class="fcard">
+        <span class="src">From Python</span>
+        <h3>Zero-friction start</h3>
+        <p>A batteries-included standard library, a REPL for exploring ideas, and scripting that compiles and runs a source file in one step.</p>
+        <ul><li>REPL</li><li>scripting</li><li>JSON serde</li><li>20+ libs</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+""";
+    }
+
+    static string Runtime() {
+        return """<section class="band" id="runtime">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Runtime</span>
+      <h2>One bytecode, three ways to run it.</h2>
+      <p>z42 compiles to a compact bytecode that runs on a Rust virtual machine designed for tiered execution &mdash; start instantly, get faster where it counts, ship native when you're ready.</p>
+    </div>
+    <div class="pipe">
+      <div class="stage">
+        <span class="num">TIER 1</span>
+        <h4>Interpreter <span class="tag now">Available</span></h4>
+        <p>Runs bytecode directly with no warm-up. Powers the REPL, scripts, and every quick iteration.</p>
+        <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      </div>
+      <div class="stage">
+        <span class="num">TIER 2</span>
+        <h4>JIT <span class="tag next">In progress</span></h4>
+        <p>A Cranelift-backed just-in-time compiler turns hot paths into native machine code on the fly.</p>
+        <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      </div>
+      <div class="stage">
+        <span class="num">TIER 3</span>
+        <h4>AOT <span class="tag next">Planned</span></h4>
+        <p>Ahead-of-time compilation for release builds &mdash; predictable startup and peak throughput with no VM warm-up.</p>
+      </div>
+    </div>
+  </div>
+</section>
+""";
+    }
+
+    static string Features() {
+        return """<section class="band alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">What's in the box</span>
+      <h2>A modern language, already batteries-included.</h2>
+    </div>
+    <div class="feat">
+      <div class="fitem">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
+        <h3>Records &amp; pattern matching</h3>
+        <p>Discriminated unions with <code>abstract record</code> and exhaustive <code>switch</code> expressions &mdash; algebraic data types in familiar syntax.</p>
+      </div>
+      <div class="fitem">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
+        <h3>Generics &amp; lambdas</h3>
+        <p>Generic types and methods with constraints, first-class <code>Func&lt;T,U&gt;</code> lambdas, and closures that capture the way you'd expect.</p>
+      </div>
+      <div class="fitem">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9L12 2z"/><path d="M12 11l8-4.5M12 11v9M12 11L4 6.5"/></svg></div>
+        <h3>Self-hosting compiler</h3>
+        <p>z42 is written in z42 and compiles itself to a byte-identical binary &mdash; the surest proof a language is ready to build with.</p>
+      </div>
+      <div class="fitem">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM4 9h16M8 5v4"/></svg></div>
+        <h3>JSON, out of the box</h3>
+        <p>Object &#8596; JSON with <code>Serialize</code> / <code>Deserialize&lt;T&gt;</code> and <code>[JsonProperty]</code> attributes &mdash; no third-party dependency.</p>
+      </div>
+      <div class="fitem">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg></div>
+        <h3>REPL &amp; scripting</h3>
+        <p>An interactive REPL and single-file scripts that compile and run in one step &mdash; explore an idea without a project scaffold.</p>
+      </div>
+      <div class="fitem">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-8-8M20 4v5h-5"/></svg></div>
+        <h3>Runs everywhere</h3>
+        <p>Native desktop today, with mobile and a browser WebAssembly target on the way &mdash; the same bytecode, the same language.</p>
+      </div>
+    </div>
+  </div>
+</section>
+""";
+    }
+
+    static string Showcase() {
+        return """<section class="band">
+  <div class="wrap">
+    <div class="showcase">
+      <div class="prose">
+        <span class="eyebrow">Feels like C#, thinks like Rust</span>
+        <h2>Algebraic data types, in syntax you already know.</h2>
+        <p>Model a small expression language with sealed records, then evaluate it with an exhaustive switch. The compiler checks every case &mdash; a Rust-flavored idea wearing a C# coat.</p>
+        <p class="note">// records + pattern matching, verified at compile time</p>
+      </div>
+      <div class="panel">
+        <div class="panel-bar">
+          <span class="dot3"><i></i><i></i><i></i></span>
+          <span class="fname">patterns.z42</span>
+        </div>
+<pre class="code"><span class="k">public</span> <span class="k">abstract</span> <span class="k">record</span> <span class="t">Expr</span>;
+<span class="k">public</span> <span class="k">sealed</span> <span class="k">record</span> <span class="t">Num</span>(<span class="k">double</span> Value)          : <span class="t">Expr</span>;
+<span class="k">public</span> <span class="k">sealed</span> <span class="k">record</span> <span class="t">Add</span>(<span class="t">Expr</span> Left, <span class="t">Expr</span> Right) : <span class="t">Expr</span>;
+<span class="k">public</span> <span class="k">sealed</span> <span class="k">record</span> <span class="t">Mul</span>(<span class="t">Expr</span> Left, <span class="t">Expr</span> Right) : <span class="t">Expr</span>;
+
+<span class="k">double</span> <span class="f">Eval</span>(<span class="t">Expr</span> e) =&gt; e <span class="k">switch</span> {
+    <span class="t">Num</span>(<span class="k">var</span> v)        =&gt; v,
+    <span class="t">Add</span>(<span class="k">var</span> l, <span class="k">var</span> r) =&gt; <span class="f">Eval</span>(l) + <span class="f">Eval</span>(r),
+    <span class="t">Mul</span>(<span class="k">var</span> l, <span class="k">var</span> r) =&gt; <span class="f">Eval</span>(l) * <span class="f">Eval</span>(r),
+    _                 =&gt; <span class="k">throw</span> <span class="k">new</span> <span class="t">ArgumentException</span>(<span class="s">$"{e}"</span>)
+};</pre>
+      </div>
+    </div>
+  </div>
+</section>
+""";
+    }
+
+    static string Start() {
+        return """<section class="band alt" id="start">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Get started</span>
+      <h2>From install to output in two commands.</h2>
+    </div>
+    <div class="start-grid">
+      <div class="term">
+        <div class="cmt"># install the toolchain</div>
+        <div><span class="p">$</span> <span class="cmd">curl -fsSL https://z42-lang.github.io/install.sh | sh</span></div>
+        <div class="cmt"># create and run your first program</div>
+        <div><span class="p">$</span> <span class="cmd">z42 run hello.z42</span></div>
+        <div class="ok">Hello, world!</div>
+        <div class="ok">the answer is 42</div>
+      </div>
+      <div class="term">
+        <div class="cmt"># or explore interactively</div>
+        <div><span class="p">$</span> <span class="cmd">z42 repl</span></div>
+        <div><span class="p">z42&gt;</span> <span class="cmd">var xs = new[]{ 4, 8, 15, 16, 23, 42 };</span></div>
+        <div><span class="p">z42&gt;</span> <span class="cmd">xs.Where(x =&gt; x &gt; 20).Sum()</span></div>
+        <div class="ok">81</div>
+        <div><span class="p">z42&gt;</span> <span class="cmd">_</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+""";
+    }
+
+    static string Playground() {
+        return """<section class="band" id="playground">
+  <div class="wrap">
+    <div class="pg">
+      <span class="ghost-num" aria-hidden="true">42</span>
+      <span class="eyebrow" style="justify-content:center">Coming soon</span>
+      <h2>Try z42 in your browser.</h2>
+      <p>The compiler and VM run entirely in WebAssembly &mdash; no install, no server. Edit, compile, and run z42 right on this page. Landing shortly.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#start">Get the toolchain now</a>
+        <a class="btn btn-ghost" href="https://github.com/z42-lang" rel="noopener">Watch the repo</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+""";
+    }
+
+    static string Footer() {
+        return """<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="brand" href="#top">z<span class="dot">42</span></a>
+        <p style="color:var(--ink-2);font-size:14px;max-width:34ch;margin:12px 0 0">A systems programming language fusing the best of C#, Rust and Python.</p>
+      </div>
+      <div class="foot-cols">
+        <div class="foot-col">
+          <span class="h">Learn</span>
+          <a href="#language">Language</a>
+          <a href="#runtime">Runtime</a>
+          <a href="#">Documentation</a>
+        </div>
+        <div class="foot-col">
+          <span class="h">Do</span>
+          <a href="#start">Get started</a>
+          <a href="#playground">Playground</a>
+          <a href="#">Examples</a>
+        </div>
+        <div class="foot-col">
+          <span class="h">Project</span>
+          <a href="https://github.com/z42-lang" rel="noopener">GitHub</a>
+          <a href="#">Roadmap</a>
+          <a href="#">Changelog</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-note">
+      <span class="mono">z42 &middot; pre-1.0 &middot; self-hosting</span>
+      <span>Don't panic. The answer is <b>42</b>.</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
+""";
+    }
+}
