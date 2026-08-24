@@ -30,11 +30,12 @@ read exactly like the HTML/CSS/JS they produce.
 
 ## Rebuild the site
 
-You only need the z42 SDK — nothing else.
+You only need the z42 SDK — nothing else. This site is built with the **nightly**
+toolchain (z42 is pre-1.0; nightly tracks the latest language and stdlib).
 
 ```sh
-# 1. install the SDK (once)
-curl -fsSL https://z42-lang.github.io/install.sh | sh
+# 1. install the nightly SDK (once)
+curl -fsSL https://z42-lang.github.io/install.sh | sh -s -- --version nightly
 
 # 2. compile the generator and run it
 z42 build z42.toml     # → dist/z42-site.zpkg
