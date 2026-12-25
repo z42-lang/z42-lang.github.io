@@ -66,6 +66,12 @@ header.nav{position:sticky;top:0;z-index:50;
 .nav-inner{max-width:var(--maxw);margin:0 auto;padding:13px 24px;display:flex;align-items:center;gap:24px;}
 .brand{font-family:var(--mono);font-weight:700;font-size:19px;letter-spacing:-.01em;
   display:flex;align-items:center;gap:2px;}
+.brand::before{content:"";width:28px;height:28px;margin-right:6px;
+  background:center/contain no-repeat url("./logo/z42-logo.svg");}
+:root[data-theme="dark"] .brand::before{background-image:url("./logo/z42-logo-reverse.svg");}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme]) .brand::before{background-image:url("./logo/z42-logo-reverse.svg");}
+}
 .brand .dot{color:var(--accent);}
 .nav-links{display:flex;gap:4px;margin-left:auto;align-items:center;}
 .nav-links a{font-size:14.5px;color:var(--ink-2);padding:7px 12px;border-radius:8px;
@@ -238,6 +244,9 @@ footer{border-top:1px solid var(--line);padding:46px 0 40px;}
   .nav-links a:not(.gh):not(.cta-nav){display:none;}
 }
 @media (max-width:560px){
+  .nav-inner{padding-inline:12px;gap:4px;}
+  .nav-links a{padding-inline:4px;font-size:13px;}
+  .nav-links{gap:2px;}
   .wrap{padding:0 18px;} .pg{padding:34px 22px;} .foot-cols{gap:30px;}
 }
 """;
