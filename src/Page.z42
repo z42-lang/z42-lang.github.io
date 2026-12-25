@@ -1,6 +1,6 @@
 // Page.Html() — the homepage document, composed from section methods so the
 // structure reads top-to-bottom. Every chunk is a raw string literal; the page
-// links ./styles.css, ./script.js and ./favicon.svg with relative paths so it
+// links ./styles.css, ./script.js and logo assets with relative paths so it
 // works whether Pages serves from the domain root or a /z42-lang/ subpath.
 namespace Z42Site;
 
@@ -25,7 +25,16 @@ static class Page {
   <meta property="og:type" content="website">
   <meta property="og:title" content="z42 — the systems language that feels familiar">
   <meta property="og:description" content="C#'s syntax, Rust's discipline, Python's ease. Self-hosting compiler, Rust VM, three-tier execution.">
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <meta property="og:image" content="https://z42-lang.github.io/logo/web/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://z42-lang.github.io/logo/web/og-image.png">
+  <link rel="icon" href="./logo/web/favicon.ico" sizes="any">
+  <link rel="icon" href="./logo/web/favicon-16.png" type="image/png" sizes="16x16">
+  <link rel="icon" href="./logo/web/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="./logo/web/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./logo/web/apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="./logo/web/site.webmanifest">
+  <meta name="theme-color" content="#191C2B">
   <link rel="stylesheet" href="./styles.css">
   <script src="./script.js" defer></script>
 </head>

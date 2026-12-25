@@ -19,12 +19,14 @@ src/
   Page.z42          # the HTML document, composed from section methods
   Styles.z42        # the full stylesheet (light + dark themes)
   Script.z42        # the only client-side JS (theme toggle + scroll reveal)
-  Assets.z42        # the SVG favicon
-docs/               # ← generated output, served by GitHub Pages
-  index.html  styles.css  script.js  favicon.svg  .nojekyll
+docs/               # ← published files, served by GitHub Pages
+  index.html  styles.css  script.js  .nojekyll
+  logo/             # static brand assets preserved across builds
 ```
 
-Each source file returns its file's contents as a z42
+See the [logo guide](docs/logo/README.md) for marks, icons and usage.
+
+Each template returns its file's contents as a z42
 [raw string literal](https://github.com/z42-lang) (`"""…"""`), so the templates
 read exactly like the HTML/CSS/JS they produce.
 
@@ -35,7 +37,7 @@ toolchain (z42 is pre-1.0; nightly tracks the latest language and stdlib).
 
 ```sh
 # 1. install the nightly SDK (once)
-curl -fsSL https://z42-lang.github.io/install.sh | sh -s -- --version nightly
+curl -fsSL https://z42-lang.github.io/z42/install-z42.sh | sh -s -- --version nightly
 
 # 2. compile the generator and run it
 z42 build z42.toml     # → dist/z42-site.zpkg

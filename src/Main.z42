@@ -18,7 +18,6 @@ void Main() {
     Emit(outDir + "/index.html",  Page.Html());
     Emit(outDir + "/styles.css",  Styles.Css());
     Emit(outDir + "/script.js",   Script.Js());
-    Emit(outDir + "/favicon.svg", Assets.FaviconSvg());
     // .nojekyll tells GitHub Pages to serve the files as-is (no Jekyll pass).
     Emit(outDir + "/.nojekyll",   "");
 
