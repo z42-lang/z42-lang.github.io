@@ -20,9 +20,7 @@ jobs:
 
       - name: Install z42 nightly SDK
         run: |
-          mkdir -p .z42-sdk
-          curl -fsSL "https://github.com/z42-lang/z42/releases/download/nightly/z42-nightly-linux-x64.tar.gz" -o /tmp/z42-sdk.tar.gz
-          tar -xzf /tmp/z42-sdk.tar.gz -C .z42-sdk --strip-components=1
+          curl -fsSL https://z42-lang.github.io/z42/install-z42.sh | sh -s -- --version nightly --dest "$PWD/.z42-sdk" --no-modify-path
           "$PWD/.z42-sdk/z42" --version
 
       - name: Regenerate docs/ via zorb and verify clean diff
