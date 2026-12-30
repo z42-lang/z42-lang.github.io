@@ -1,0 +1,297 @@
+namespace Z42Site;
+
+using Zorb.UI;
+
+/// Root component for the official z42 homepage — 100% declarative UiNode tree,
+/// completely decoupled from SSR HTML, Web DOM, or Canvas2D rendering backends.
+public sealed class Z42HomePage : IComponent {
+    public UiNode Build(IBuildContext ctx) {
+        return Ui.Fragment(
+            BuildHeader(),
+            Ui.Main(
+                BuildHero(),
+                BuildFusion(),
+                BuildRuntime(),
+                BuildFeatures(),
+                BuildShowcase(),
+                BuildStart(),
+                BuildPlayground()
+            ),
+            BuildFooter()
+        );
+    }
+
+    static UiNode BuildBrand() {
+        return Ui.LinkNodes("#top",
+            Ui.Plain("z"),
+            Ui.Span("42").WithClass("dot")
+        ).WithClass("brand");
+    }
+
+    static UiNode BuildHeader() {
+        var themeBtn = Ui.ButtonNodes(null,
+            Ui.Icon(SiteIcons.Sun()).WithClass("sun"),
+            Ui.Icon(SiteIcons.Moon()).WithClass("moon")
+        )
+        .WithClass("icon-btn")
+        .WithId("theme")
+        .WithAriaLabel("Toggle color theme")
+        .WithTitle("Toggle theme");
+
+        var nav = Ui.Nav(
+            Ui.Link("Language", "#language"),
+            Ui.Link("Runtime", "#runtime"),
+            Ui.Link("Get started", "#start"),
+            Ui.Link("GitHub", "https://github.com/z42-lang").WithClass("gh").WithProp("rel", "noopener"),
+            Ui.LinkNodes("#playground",
+                Ui.Plain("Playground"),
+                Ui.Span("SOON").WithClass("soon")
+            ).WithClass("cta-nav").WithProp("style", "color:var(--accent);font-weight:600"),
+            themeBtn
+        ).WithClass("nav-links");
+
+        return Ui.Header(
+            Ui.Box(BuildBrand(), nav).WithClass("nav-inner")
+        ).WithClass("nav");
+    }
+
+    static UiNode BuildHero() {
+        var copy = Ui.Box(
+            Ui.Span("Systems language · self-hosting").WithClass("eyebrow rise d1"),
+            Ui.HeadingNodes(1,
+                Ui.Plain("The systems language that "),
+                Ui.Span("feels familiar").WithClass("grad"),
+                Ui.Plain(".")
+            ).WithClass("title rise d2"),
+            Ui.Paragraph("z42 takes C#'s expressive syntax, Rust's systems discipline, and Python's ease of getting started — one language, compiled to bytecode and run on a Rust virtual machine.")
+                .WithClass("lede rise d3"),
+            Ui.Box(
+                Ui.LinkNodes("#start",
+                    Ui.Plain("Get started "),
+                    Ui.Span("↵").WithClass("kbd")
+                ).WithClass("btn btn-primary"),
+                Ui.Link("See the language", "#language").WithClass("btn btn-ghost")
+            ).WithClass("cta-row rise d4"),
+            Ui.Box(
+                MetaStat("Self-hosting", "compiler in z42"),
+                MetaStat("3-tier", "interp · JIT · AOT"),
+                MetaStat("20+", "stdlib packages")
+            ).WithClass("hero-meta rise d5")
+        ).WithClass("hero-copy");
+
+        var panel = Ui.Box(CodeView.HelloPanel()).WithClass("hero-panel rise d3");
+        return Ui.Section(
+            Ui.Box(Ui.Box(copy, panel).WithClass("hero-grid")).WithClass("wrap")
+        ).WithClass("hero");
+    }
+
+    static UiNode MetaStat(string title, string subtitle) {
+        return Ui.Box(Ui.Strong(title), Ui.Span(subtitle)).WithClass("m");
+    }
+
+    static UiNode BuildFusion() {
+        var cards = SiteContent.FusionCards();
+        var grid = Ui.Box().WithClass("fusion");
+        for (int i = 0; i < cards.Count; i++) {
+            grid.WithChild(BuildFusionCard(cards[i]));
+        }
+
+        var head = Ui.Box(
+            Ui.Span("Three languages, one feel").WithClass("eyebrow"),
+            Ui.Heading("Borrow the best ideas. Leave the friction behind.", 2),
+            Ui.Paragraph("z42 isn't a clean-slate syntax you have to relearn. It draws deliberately from three languages developers already love — so most of it reads like code you've written before.")
+        ).WithClass("sec-head");
+
+        return Ui.Section(
+            Ui.Box(head, grid).WithClass("wrap")
+        ).WithClass("band alt").WithId("language");
+    }
+
+    static UiNode BuildFusionCard(FusionCardData card) {
+        var ul = Ui.List();
+        for (int i = 0; i < card.Tags.Count; i++) {
+            ul.WithChild(Ui.ListItem(card.Tags[i]));
+        }
+        return Ui.Box(
+            Ui.Span(card.Source).WithClass("src"),
+            Ui.Heading(card.Title, 3),
+            Ui.Paragraph(card.Body),
+            ul
+        ).WithClass("fcard");
+    }
+
+    static UiNode BuildRuntime() {
+        var stages = SiteContent.RuntimeStages();
+        var pipe = Ui.Box().WithClass("pipe");
+        for (int i = 0; i < stages.Count; i++) {
+            pipe.WithChild(BuildStageCard(stages[i]));
+        }
+
+        var head = Ui.Box(
+            Ui.Span("Runtime").WithClass("eyebrow"),
+            Ui.Heading("One bytecode, three ways to run it.", 2),
+            Ui.Paragraph("z42 compiles to a compact bytecode that runs on a Rust virtual machine designed for tiered execution — start instantly, get faster where it counts, ship native when you're ready.")
+        ).WithClass("sec-head");
+
+        return Ui.Section(
+            Ui.Box(head, pipe).WithClass("wrap")
+        ).WithClass("band").WithId("runtime");
+    }
+
+    static UiNode BuildStageCard(RuntimeStageData s) {
+        var card = Ui.Box(
+            Ui.Span(s.Tier).WithClass("num"),
+            Ui.HeadingNodes(4,
+                Ui.Plain($"{s.Title} "),
+                Ui.Span(s.Badge).WithClass(s.BadgeClass)
+            ),
+            Ui.Paragraph(s.Body)
+        ).WithClass("stage");
+        if (s.ShowArrow) {
+            card.WithChild(Ui.Box(Ui.Icon(SiteIcons.ArrowRight())).WithClass("arrow"));
+        }
+        return card;
+    }
+
+    static UiNode FeatureCard(VectorGraphic icon, string title, UiNode body) {
+        return Ui.Box(
+            Ui.Box(Ui.Icon(icon)).WithClass("ic"),
+            Ui.Heading(title, 3),
+            body
+        ).WithClass("fitem");
+    }
+
+    static UiNode BuildFeatures() {
+        var feat = Ui.Box(
+            FeatureCard(SiteIcons.Records(), "Records & pattern matching",
+                Ui.ParagraphNodes(
+                    Ui.Plain("Discriminated unions with "), Ui.InlineCode("abstract record"),
+                    Ui.Plain(" and exhaustive "), Ui.InlineCode("switch"),
+                    Ui.Plain(" expressions — algebraic data types in familiar syntax."))),
+            FeatureCard(SiteIcons.Generics(), "Generics & lambdas",
+                Ui.ParagraphNodes(
+                    Ui.Plain("Generic types and methods with constraints, first-class "), Ui.InlineCode("Func<T,U>"),
+                    Ui.Plain(" lambdas, and closures that capture the way you'd expect."))),
+            FeatureCard(SiteIcons.SelfHost(), "Self-hosting compiler",
+                Ui.Paragraph("z42 is written in z42 and compiles itself to a byte-identical binary — the surest proof a language is ready to build with.")),
+            FeatureCard(SiteIcons.Json(), "JSON, out of the box",
+                Ui.ParagraphNodes(
+                    Ui.Plain("Object ↔ JSON with "), Ui.InlineCode("Serialize"),
+                    Ui.Plain(" / "), Ui.InlineCode("Deserialize<T>"),
+                    Ui.Plain(" and "), Ui.InlineCode("[JsonProperty]"),
+                    Ui.Plain(" attributes — no third-party dependency."))),
+            FeatureCard(SiteIcons.Repl(), "REPL & scripting",
+                Ui.Paragraph("An interactive REPL and single-file scripts that compile and run in one step — explore an idea without a project scaffold.")),
+            FeatureCard(SiteIcons.Everywhere(), "Runs everywhere",
+                Ui.Paragraph("Native desktop today, with mobile and a browser WebAssembly target on the way — the same bytecode, the same language."))
+        ).WithClass("feat");
+
+        var head = Ui.Box(
+            Ui.Span("What's in the box").WithClass("eyebrow"),
+            Ui.Heading("A modern language, already batteries-included.", 2)
+        ).WithClass("sec-head");
+
+        return Ui.Section(
+            Ui.Box(head, feat).WithClass("wrap")
+        ).WithClass("band alt");
+    }
+
+    static UiNode BuildShowcase() {
+        var prose = Ui.Box(
+            Ui.Span("Feels like C#, thinks like Rust").WithClass("eyebrow"),
+            Ui.Heading("Algebraic data types, in syntax you already know.", 2),
+            Ui.Paragraph("Model a small expression language with sealed records, then evaluate it with an exhaustive switch. The compiler checks every case — a Rust-flavored idea wearing a C# coat."),
+            Ui.Paragraph("// records + pattern matching, verified at compile time").WithClass("note")
+        ).WithClass("prose");
+
+        return Ui.Section(
+            Ui.Box(Ui.Box(prose, CodeView.PatternsPanel()).WithClass("showcase")).WithClass("wrap")
+        ).WithClass("band");
+    }
+
+    static UiNode TermCmd(string prompt, string cmd) {
+        return Ui.Box(
+            Ui.Span(prompt).WithClass("p"),
+            Ui.Plain(" "),
+            Ui.Span(cmd).WithClass("cmd")
+        );
+    }
+
+    static UiNode BuildStart() {
+        var installTerm = Ui.Box(
+            Ui.Box(Ui.Plain("# install the latest nightly toolchain")).WithClass("cmt"),
+            TermCmd("$", "curl -fsSL https://z42-lang.github.io/install.sh | sh -s -- --version nightly"),
+            Ui.Box(Ui.Plain("# create and run your first program")).WithClass("cmt"),
+            TermCmd("$", "z42 run hello.z42"),
+            Ui.Box(Ui.Plain("Hello, world!")).WithClass("ok"),
+            Ui.Box(Ui.Plain("the answer is 42")).WithClass("ok")
+        ).WithClass("term");
+
+        var replTerm = Ui.Box(
+            Ui.Box(Ui.Plain("# or explore interactively")).WithClass("cmt"),
+            TermCmd("$", "z42 repl"),
+            TermCmd("z42>", "var xs = new[]{ 4, 8, 15, 16, 23, 42 };"),
+            TermCmd("z42>", "xs.Where(x => x > 20).Sum()"),
+            Ui.Box(Ui.Plain("81")).WithClass("ok"),
+            TermCmd("z42>", "_")
+        ).WithClass("term");
+
+        var head = Ui.Box(
+            Ui.Span("Get started").WithClass("eyebrow"),
+            Ui.Heading("From install to output in two commands.", 2)
+        ).WithClass("sec-head");
+
+        return Ui.Section(
+            Ui.Box(head, Ui.Box(installTerm, replTerm).WithClass("start-grid")).WithClass("wrap")
+        ).WithClass("band alt").WithId("start");
+    }
+
+    static UiNode BuildPlayground() {
+        var card = Ui.Box(
+            Ui.Span("42").WithClass("ghost-num").WithAriaHidden(true),
+            Ui.Span("Coming soon").WithClass("eyebrow").WithProp("style", "justify-content:center"),
+            Ui.Heading("Try z42 in your browser.", 2),
+            Ui.Paragraph("The compiler and VM run entirely in WebAssembly — no install, no server. Edit, compile, and run z42 right on this page. Landing shortly."),
+            Ui.Box(
+                Ui.Link("Get the toolchain now", "#start").WithClass("btn btn-primary"),
+                Ui.Link("Watch the repo", "https://github.com/z42-lang").WithClass("btn btn-ghost").WithProp("rel", "noopener")
+            ).WithClass("cta-row")
+        ).WithClass("pg");
+
+        return Ui.Section(Ui.Box(card).WithClass("wrap")).WithClass("band").WithId("playground");
+    }
+
+    static UiNode BuildFooter() {
+        var colsData = SiteContent.FooterColumns();
+        var cols = Ui.Box().WithClass("foot-cols");
+        for (int i = 0; i < colsData.Count; i++) {
+            var c = colsData[i];
+            var colNode = Ui.Box(Ui.Span(c.Heading).WithClass("h")).WithClass("foot-col");
+            for (int j = 0; j < c.Links.Count; j++) {
+                var l = c.Links[j];
+                var a = Ui.Link(l.Label, l.Href);
+                if (l.External) {
+                    a.WithProp("rel", "noopener");
+                }
+                colNode.WithChild(a);
+            }
+            cols.WithChild(colNode);
+        }
+
+        var top = Ui.Box(
+            Ui.Box(
+                BuildBrand(),
+                Ui.Paragraph("A systems programming language fusing the best of C#, Rust and Python.")
+                    .WithProp("style", "color:var(--ink-2);font-size:14px;max-width:34ch;margin:12px 0 0")
+            ),
+            cols
+        ).WithClass("foot");
+
+        var note = Ui.Box(
+            Ui.Span("z42 · pre-1.0 · self-hosting · built with zorb").WithClass("mono"),
+            Ui.SpanNodes(Ui.Plain("Don't panic. The answer is "), Ui.Strong("42"), Ui.Plain("."))
+        ).WithClass("foot-note");
+
+        return Ui.Footer(Ui.Box(top, note).WithClass("wrap"));
+    }
+}

@@ -1,0 +1,3 @@
+[submodule "deps/zorb"]
+	path = deps/zorb
+	url = https://github.com/z42-lang/zorb.git

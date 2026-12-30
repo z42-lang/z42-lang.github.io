@@ -1,0 +1,31 @@
+name: Verify zorb SSG
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with zorb submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install z42 nightly SDK
+        run: |
+          mkdir -p .z42-sdk
+          curl -fsSL "https://github.com/z42-lang/z42/releases/download/nightly/z42-nightly-linux-x64.tar.gz" -o /tmp/z42-sdk.tar.gz
+          tar -xzf /tmp/z42-sdk.tar.gz -C .z42-sdk --strip-components=1
+          "$PWD/.z42-sdk/z42" --version
+
+      - name: Regenerate docs/ via zorb and verify clean diff
+        run: |
+          "$PWD/.z42-sdk/z42" run z42.toml
+          git diff --exit-code docs/

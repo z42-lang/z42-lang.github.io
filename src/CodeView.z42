@@ -1,0 +1,70 @@
+namespace Z42Site;
+
+using Zorb.UI;
+
+/// Declarative syntax-highlighted z42 code blocks built purely from UiNode trees (no raw HTML).
+public static class CodeView {
+    static UiNode Kw(string s) => Ui.Span(s).WithClass("k");
+    static UiNode Ty(string s) => Ui.Span(s).WithClass("t");
+    static UiNode Fn(string s) => Ui.Span(s).WithClass("f");
+    static UiNode Str(string s) => Ui.Span(s).WithClass("s");
+    static UiNode Num(string s) => Ui.Span(s).WithClass("n");
+    static UiNode Cmt(string s) => Ui.Span(s).WithClass("c");
+    static UiNode P(string s) => Ui.Plain(s);
+
+    public static UiNode WindowDots() {
+        return Ui.SpanNodes(
+            Ui.Emphasis(),
+            Ui.Emphasis(),
+            Ui.Emphasis()
+        ).WithClass("dot3");
+    }
+
+    public static UiNode HelloPanel() {
+        var code = Ui.CodeBlock(
+            Cmt("// the answer, in a familiar shape"), P("\n"),
+            Kw("namespace"), P(" "), Ty("Hello"), P(";\n\n"),
+            Kw("string"), P(" "), Fn("Greet"), P("("), Kw("string"), P(" name) {\n    "),
+            Kw("return"), P(" "), Str("$\"Hello, {name}!\""), P(";\n}\n\n"),
+            Kw("void"), P(" "), Fn("Main"), P("() {\n    "),
+            Kw("var"), P(" msg = "), Fn("Greet"), P("("), Str("\"world\""), P(");\n    "),
+            Ty("Console"), P("."), Fn("WriteLine"), P("(msg);\n    "),
+            Ty("Console"), P("."), Fn("WriteLine"), P("("), Str("$\"the answer is {"), Num("42"), Str("}\""), P(");\n}")
+        ).WithClass("code");
+
+        var bar = Ui.Box(
+            WindowDots(),
+            Ui.Span("hello.z42").WithClass("fname"),
+            Ui.SpanNodes(Ui.Icon(SiteIcons.Play()), P("z42 run")).WithClass("run")
+        ).WithClass("panel-bar");
+
+        var output = Ui.Box(
+            Ui.Span("output").WithClass("lbl"),
+            Ui.Box(P("Hello, world!")).WithClass("oline"),
+            Ui.Box(P("the answer is "), Ui.Span("42").WithClass("glow")).WithClass("oline")
+        ).WithClass("panel-out");
+
+        return Ui.Box(bar, code, output).WithClass("panel");
+    }
+
+    public static UiNode PatternsPanel() {
+        var code = Ui.CodeBlock(
+            Kw("public"), P(" "), Kw("abstract"), P(" "), Kw("record"), P(" "), Ty("Expr"), P(";\n"),
+            Kw("public"), P(" "), Kw("sealed"), P(" "), Kw("record"), P(" "), Ty("Num"), P("("), Kw("double"), P(" Value)          : "), Ty("Expr"), P(";\n"),
+            Kw("public"), P(" "), Kw("sealed"), P(" "), Kw("record"), P(" "), Ty("Add"), P("("), Ty("Expr"), P(" Left, "), Ty("Expr"), P(" Right) : "), Ty("Expr"), P(";\n"),
+            Kw("public"), P(" "), Kw("sealed"), P(" "), Kw("record"), P(" "), Ty("Mul"), P("("), Ty("Expr"), P(" Left, "), Ty("Expr"), P(" Right) : "), Ty("Expr"), P(";\n\n"),
+            Kw("double"), P(" "), Fn("Eval"), P("("), Ty("Expr"), P(" e) => e "), Kw("switch"), P(" {\n    "),
+            Ty("Num"), P("("), Kw("var"), P(" v)        => v,\n    "),
+            Ty("Add"), P("("), Kw("var"), P(" l, "), Kw("var"), P(" r) => "), Fn("Eval"), P("(l) + "), Fn("Eval"), P("(r),\n    "),
+            Ty("Mul"), P("("), Kw("var"), P(" l, "), Kw("var"), P(" r) => "), Fn("Eval"), P("(l) * "), Fn("Eval"), P("(r),\n    _                 => "),
+            Kw("throw"), P(" "), Kw("new"), P(" "), Ty("ArgumentException"), P("("), Str("$\"{e}\""), P(")\n};")
+        ).WithClass("code");
+
+        var bar = Ui.Box(
+            WindowDots(),
+            Ui.Span("patterns.z42").WithClass("fname")
+        ).WithClass("panel-bar");
+
+        return Ui.Box(bar, code).WithClass("panel");
+    }
+}

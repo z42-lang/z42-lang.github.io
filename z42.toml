@@ -1,7 +1,15 @@
 [project]
-name = "z42-site"
-version = "0.1.0"
-kind = "exe"
+name        = "z42-site"
+version     = "0.2.0"
+kind        = "exe"
+description = "The z42 language homepage — built 100% in z42 with zorb (pure zero-runtime SSG)."
+license     = "MIT"
 
 [sources]
 include = ["src/**/*.z42"]
+
+[dependencies]
+"zorb.core"        = { path = "deps/zorb/src/core/zorb.core" }
+"zorb.ui"          = { path = "deps/zorb/src/ui/zorb.ui" }
+"zorb.render"      = { path = "deps/zorb/src/render/zorb.render" }
+"zorb.render.html" = { path = "deps/zorb/src/render/zorb.render.html" }
