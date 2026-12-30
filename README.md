@@ -1,49 +1,48 @@
 # z42 — the language homepage
 
 This repository holds the [z42](https://github.com/z42-lang) language homepage —
-and the homepage is **built by z42 itself**. There is no Node, no bundler, and no
-web framework: a small z42 program emits the static site, and GitHub Pages serves it.
+built **100% in z42** using [**zorb**](https://github.com/z42-lang/zorb) (`zorb.ui` + `zorb.render.html` pure zero-runtime SSG). There is no Node.js, no bundler, and no JS framework: declarative z42 UI components compile to a static site in [`docs/`](docs/), which GitHub Pages serves directly.
 
 > z42 is a systems programming language that fuses C#'s expressive syntax,
 > Rust's systems discipline, and Python's ease of getting started.
 
 ## How it works
 
-The repo *is* a z42 project. The generator lives in [`src/`](src/); running it
-writes the static site into [`docs/`](docs/), which is the GitHub Pages source.
+The repo *is* a z42 + zorb project (`deps/zorb` submodule). The declarative UI components live in [`src/`](src/); running `z42 run` renders `Z42HomePage` via `Zorb.Render.Html.StaticSiteExporter` into [`docs/`](docs/), preserving `docs/logo/`.
 
-```
-z42.toml            # the z42 project manifest
+```text
+z42.toml              # z42 project manifest (deps: zorb.core, zorb.ui, zorb.render, zorb.render.html)
+deps/zorb/            # pinned zorb submodule
 src/
-  Main.z42          # orchestrates the build: writes each file into docs/
-  Page.z42          # the HTML document, composed from section methods
-  Styles.z42        # the full stylesheet (light + dark themes)
-  Script.z42        # the only client-side JS (theme toggle + scroll reveal)
-docs/               # ← published files, served by GitHub Pages
+  Main.z42            # StaticSiteExporter.ExportComponent("docs", new Z42HomePage(), ...)
+  SiteComponents.z42  # Declarative Zorb.UI components (Navbar, Hero, Features, Pillars, QuickStart, Footer)
+  SiteData.z42        # Structured homepage data models
+  CodeView.z42        # Syntax-highlighted z42 code panel component
+  Icons.z42           # Typed Zorb.UI.VectorGraphic SVG icons
+  Assets.z42          # Document metadata, CSS stylesheet, and progressive enhancement script
+docs/                 # ← published static files served by GitHub Pages
   index.html  styles.css  script.js  .nojekyll
-  logo/             # static brand assets preserved across builds
+  logo/               # static brand assets preserved across builds
 ```
 
 See the [logo guide](docs/logo/README.md) for marks, icons and usage.
 
-Each template returns its file's contents as a z42
-[raw string literal](https://github.com/z42-lang) (`"""…"""`), so the templates
-read exactly like the HTML/CSS/JS they produce.
-
 ## Rebuild the site
 
-You only need the z42 SDK — nothing else. This site is built with the **nightly**
-toolchain (z42 is pre-1.0; nightly tracks the latest language and stdlib).
+You only need the z42 nightly SDK — nothing else.
 
 ```sh
-# 1. install the nightly SDK (once)
+# 1. clone with the zorb submodule (or run `git submodule update --init --recursive`)
+git clone --recursive https://github.com/z42-lang/z42-lang.github.io.git
+cd z42-lang.github.io
+
+# 2. install the nightly SDK (once)
 curl -fsSL https://z42-lang.github.io/z42/install-z42.sh | sh -s -- --version nightly
 
-# 2. compile the generator and run it
-z42 build z42.toml     # → dist/z42-site.zpkg
-z42 run   z42.toml     # → regenerates docs/
+# 3. compile and regenerate docs/
+z42 run z42.toml
 
-# 3. commit docs/ and push — GitHub Pages publishes from /docs on main
+# 4. commit docs/ and push — GitHub Pages publishes from /docs on main
 ```
 
 ## Publishing

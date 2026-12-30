@@ -1,0 +1,127 @@
+namespace Z42Site;
+
+using Std.Collections;
+
+/// Pure data models for the z42 official homepage — completely decoupled from rendering.
+public sealed class FusionCardData {
+    public string Source { get; }
+    public string Title { get; }
+    public string Body { get; }
+    public List<string> Tags { get; }
+
+    public FusionCardData(string source, string title, string body, params string[] tags) {
+        Source = source;
+        Title = title;
+        Body = body;
+        Tags = new List<string>();
+        for (int i = 0; i < tags.Length; i++) {
+            Tags.Add(tags[i]);
+        }
+    }
+}
+
+public sealed class RuntimeStageData {
+    public string Tier { get; }
+    public string Title { get; }
+    public string Badge { get; }
+    public string BadgeClass { get; }
+    public string Body { get; }
+    public bool ShowArrow { get; }
+
+    public RuntimeStageData(
+        string tier,
+        string title,
+        string badge,
+        string badgeClass,
+        string body,
+        bool showArrow) {
+        Tier = tier;
+        Title = title;
+        Badge = badge;
+        BadgeClass = badgeClass;
+        Body = body;
+        ShowArrow = showArrow;
+    }
+}
+
+public sealed class FooterLinkData {
+    public string Label { get; }
+    public string Href { get; }
+    public bool External { get; }
+
+    public FooterLinkData(string label, string href, bool external = false) {
+        Label = label;
+        Href = href;
+        External = external;
+    }
+}
+
+public sealed class FooterColumnData {
+    public string Heading { get; }
+    public List<FooterLinkData> Links { get; }
+
+    public FooterColumnData(string heading, params FooterLinkData[] links) {
+        Heading = heading;
+        Links = new List<FooterLinkData>();
+        for (int i = 0; i < links.Length; i++) {
+            Links.Add(links[i]);
+        }
+    }
+}
+
+/// Centralized content catalog for the z42 homepage.
+public static class SiteContent {
+    public static List<FusionCardData> FusionCards() {
+        var list = new List<FusionCardData>();
+        list.Add(new FusionCardData(
+            "From C#",
+            "Expressive syntax",
+            "Top-level functions, generics, records, pattern matching, LINQ-style queries and string interpolation — the ergonomics you reach for every day.",
+            "records", "generics<T>", "switch patterns", "$\"…{x}\""));
+        list.Add(new FusionCardData(
+            "From Rust",
+            "Systems discipline",
+            "Value types with a packed memory layout, sealed types and devirtualization, a real bytecode format, and a VM built for native-class performance.",
+            "value types", "sealed", "zpkg format", "GC v1"));
+        list.Add(new FusionCardData(
+            "From Python",
+            "Zero-friction start",
+            "A batteries-included standard library, a REPL for exploring ideas, and scripting that compiles and runs a source file in one step.",
+            "REPL", "scripting", "JSON serde", "20+ libs"));
+        return list;
+    }
+
+    public static List<RuntimeStageData> RuntimeStages() {
+        var list = new List<RuntimeStageData>();
+        list.Add(new RuntimeStageData(
+            "TIER 1", "Interpreter", "Available", "tag now",
+            "Runs bytecode directly with no warm-up. Powers the REPL, scripts, and every quick iteration.",
+            true));
+        list.Add(new RuntimeStageData(
+            "TIER 2", "JIT", "In progress", "tag next",
+            "A Cranelift-backed just-in-time compiler turns hot paths into native machine code on the fly.",
+            true));
+        list.Add(new RuntimeStageData(
+            "TIER 3", "AOT", "Planned", "tag next",
+            "Ahead-of-time compilation for release builds — predictable startup and peak throughput with no VM warm-up.",
+            false));
+        return list;
+    }
+
+    public static List<FooterColumnData> FooterColumns() {
+        var list = new List<FooterColumnData>();
+        list.Add(new FooterColumnData("Learn",
+            new FooterLinkData("Language", "#language"),
+            new FooterLinkData("Runtime", "#runtime"),
+            new FooterLinkData("Documentation", "#")));
+        list.Add(new FooterColumnData("Do",
+            new FooterLinkData("Get started", "#start"),
+            new FooterLinkData("Playground", "#playground"),
+            new FooterLinkData("Examples", "#")));
+        list.Add(new FooterColumnData("Project",
+            new FooterLinkData("GitHub", "https://github.com/z42-lang", true),
+            new FooterLinkData("Roadmap", "#"),
+            new FooterLinkData("Changelog", "#")));
+        return list;
+    }
+}
